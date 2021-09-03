@@ -1,7 +1,5 @@
 `version: 0405`
 
-# Merchant Manual, RU
-
 + [1. Ознакомьтесь перед прочтением документации](/1.-read-before-reading-documentation)
 + [2. Терминология](/2.-terminology)
 + [3. Алгоритм подключения к платёжному шлюзу](/3.-algorithm-for-connecting-to-a-payment-gateway)
