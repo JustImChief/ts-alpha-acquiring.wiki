@@ -3,8 +3,8 @@
 # Merchant Manual, RU
 
 + [1. Ознакомьтесь перед прочтением документации](https://github.com/JustImChief/ts-alpha-acquiring/wiki/1.-Ознакомьтесь-перед-прочтением-документации)
-+ [2. Терминология](/2.-terminology)
-+ [3. Алгоритм подключения к платёжному шлюзу](/3.-algorithm-for-connecting-to-a-payment-gateway)
++ [2. Терминология](https://github.com/JustImChief/ts-alpha-acquiring/wiki/2.-Терминология)
++ [3. Алгоритм подключения к платёжному шлюзу](https://github.com/JustImChief/ts-alpha-acquiring/wiki/3.-Алгоритм-подключения-к-платёжному-шлюзу)
 + [4. Общее описание способов взаимодействия с платёжным шлюзом](/4.-general-description-of-the-methods-of-interaction-with-the-payment-gateway)
   + [4.1. Механизм оплаты (одностадийный и двухстадийный)](/4.1.-payment-mechanism-(one-step-and-two-step))
   + [4.2. Схемы взаимодействия с платёжным шлюзом](/4.2.-schemes-of-interaction-with-a-payment-gateway)
