@@ -1,6 +1,6 @@
 `version: 0405`
 
-+ [1. Ознакомьтесь перед прочтением документации](/1.-read-before-reading-documentation)
++ [1. Ознакомьтесь перед прочтением документации](https://github.com/JustImChief/ts-alpha-acquiring/wiki/1.-Ознакомьтесь-перед-прочтением-документации)
 + [2. Терминология](/2.-terminology)
 + [3. Алгоритм подключения к платёжному шлюзу](/3.-algorithm-for-connecting-to-a-payment-gateway)
 + [4. Общее описание способов взаимодействия с платёжным шлюзом](/4.-general-description-of-the-methods-of-interaction-with-the-payment-gateway)
