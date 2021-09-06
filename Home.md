@@ -148,6 +148,20 @@
 + _Платёжный шлюз Банка-экваейера (ПШ)_ – автоматическая система, предоставляющая магазину принимать, а Клиенту отправлять платежи через интернет с использованием банковских карт.
 + _Связка_ – соответствие между Плательщиком и платёжными реквизитами карты (номер карты, срок действия карты).
 
+| Сокращение       | Значение                                                                        |
+|:----------------:|---------------------------------------------------------------------------------|
+| a                | (Латинские?) буквы, включая пробелы                                             |
+| n                | Только числовые значения                                                        |
+| s                | Только специальные символы                                                      |
+| an               | Буквы и цифры                                                                   |
+| as               | Буквы и специальные символы                                                     |
+| ns               | Числа и специальные символы                                                     |
+| ans              | Буквы, числа и специальные символы                                              |
+| b                | Двоичные данные                                                                 |
+| z                | Набор кодов трека 2 и 3, как определено в ISO 4909 и ISO 7813                   |
+| . или .. или ... | индикатор переменной длины поля, каждый символ `.` означает цифру               |
+| x или xx или xxx | поле фиксированной длины или максимальная длина в случае полей переменной длины | 
+
 ## <a name="3"></a> 3. Алгоритм подключения к платёжному шлюзу
 
 Для подключения к платёжному шлюзу магазину необходимо:
@@ -2108,66 +2122,571 @@ _Примечание_: обязательность параметров ука
 <table>
   <thead>
     <tr>
-      <th></th>
-      <th></th>
-      <th></th>
-      <th></th>
+      <th>Название</th>
+      <th>Тип</th>
+      <th>Обязательно</th>
+      <th>Описание</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>positionId</td>
+      <td>ANS..12</td>
+      <td>да</td>
+      <td>Уникальный идентификатор товарной позиции внутри корзины заказа.</td>
     </tr>
     <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>name</td>
+      <td>ANS..100</td>
+      <td>да</td>
+      <td>Наименование или описание товарной позиции в свободной форме</td>
     </tr>
     <tr>
+      <td>[itemDetails](#itemDetails)</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>нет</td>
+      <td>Дополнительный тэг с параметрами описания товарной позиции. Описание его атрибутов представлено ниже.</td>
     </tr>
     <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>[quantity](#quantity)</td>
+      <td>N..18</td>
+      <td>да</td>
+      <td>Элемент описывающий общее количество товарных позиций одного <code>positionId</code> и их меру измерения. Для указания дробных чисел используйте десятичную точку. Описание его атрибутов представлено ниже.
+</td>
     </tr>
     <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>itemAmount</td>
+      <td>N..12</td>
+      <td>Нет</td>
+      <td>
+        <p>Сумма стоимости всех товарных позиций одного <code>positionId</code> в минимальных единицах валюты. <code>itemAmount</code> обязателен к передаче, только если не был передан параметр <code>itemPrice</code>. В противном случае передача <code>itemAmount</code> не требуется. Если же в запросе передаются оба параметра: <code>itemPrice</code> и <code>itemAmount<code>, то <code>itemAmount</code> должен равняться <code>itemPrice * quantity</code>, в противном случае запрос завершится с ошибкой.</p>
+        <blockquote>При расчёте параметра <code>itemAmount = itemPrice*quantity</code> результат округляется до второго знака после десятичного разделителя. Например, если результат вычислений равен 100,55, то итоговый результат будет равен 101.</blockquote>
+      </td>
     </tr>
     <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>itemCurrency</td>
+      <td>N..3</td>
+      <td>Нет</td>
+      <td>Код валюты товарной позиции ISO 4217. Если не указан, считается равным валюте заказа.</td>
     </tr>
     <tr>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>itemCode</td>
+      <td>ANS..100</td>
+      <td>да</td>
+      <td>Номер (идентификатор) товарной позиции в системе магазина. Параметр должен быть уникальным в рамках запроса.</td>
     </tr>
     <tr>
+      <td>[discount](#discount)</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>нет</td>
+      <td>Дополнительный тэг с атрибутами описания скидки для товарной позиции. Описание его атрибутов представлено ниже.</td>
     </tr>
     <tr>
+      <td>[agentInterest](#agentInterest)</td>
       <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>нет</td>
+      <td>Дополнительный тэг с атрибутами описания агентской комиссии за продажу товара. Описание его атрибутов представлено ниже.</td>
     </tr>
   </tbody>
 </table>
+
+<a name="quantity"></a> Атрибуты элемента **quantity**:
+| Название | Тип     | Обязательно | Описание                                   |
+|----------|---------|-------------|--------------------------------------------|
+| measure  | ANS..20 | да          | Мера измерения количества товарной позиции |
+
+<a name="itemDetails"></a> Параметры тэга **itemDetails**:
+| Название                                | Тип      | Обязательно | Описание                                   |
+|-----------------------------------------|----------|-------------|--------------------------------------------|
+| [itemDetailsParams](#itemDetailsParams) | ANS..255 | Нет         | Параметр описывающий дополнительную информацию по товарной позиции. Описание его атрибутов представлено ниже. |
+
+<a name="itemDetailsParams"></a> Атрибуты параметра **itemDetailsParams**:
+<table>
+  <thead>
+    <tr>
+      <th>Название</th>
+      <th>Тип</th>
+      <th>Обязательно</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>name</td>
+      <td>ANS..255</td>
+      <td>
+        <p>Условно</p>
+        <p>Обязательно при наличии параметра <code>itemDetailsParams</code></p>
+      </td>
+      <td>Наименование параметра описания детализации товарной позиции</td>
+    </tr>
+  </tbody>
+</table>
+
+<a name="discount"></a> Параметры блока **discount**:
+| Название      | Тип     | Обязательно | Описание                            |
+|---------------|---------|-------------|-------------------------------------|
+| discountType  | ANS..20 | да          | Тип скидки на товарную позицию      |
+| discountValue | N..20   | да          | Значение скидки на товарную позицию |
+
+<a name="agentInterest"></a> Параметры блока **agentInterest**:
+| Название      | Тип     | Обязательно | Описание                                      |
+|---------------|---------|-------------|-----------------------------------------------|
+| interestType  | ANS..20 | да          | Тип агентской комиссии за продажу товара      |
+| interestValue | N..20   | да          | Значение агентской комиссии за продажу товара |
+
+**Параметры ответа:**
+| Название     | Тип     | Обязательно | Описание                            |
+|--------------|---------|-------------|-------------------------------------|
+| orderId      | ANS36   | нет         | Номер заказа в платежной системе. Уникален в пределах системы. Отсутствует, если регистрация заказа на удалась по причине ошибки, детализированной в <code>errorCode</code>.      |
+| formUrl      | AN..512 | нет         | URL платежной формы, на который надо перенаправить браузер клиента. Не возвращается, если регистрация заказа не удалась по причине ошибки, детализированной в <code>errorCode</code>. |
+| errorCode    | N3      | да          | Код ошибки. |
+| errorMessage | AN..512 | нет         | Описание ошибки на языке, переданном в параметре <code>language</code> в запросе. |
+
+**Коды ошибок (поле `errorCode`):**
+| Значение | Описание                                                                                    |
+|:--------:|---------------------------------------------------------------------------------------------|
+| 0        | Обработка запроса прошла без системных ошибок.                                              |
+| 1        | Неверный номер заказа.                                                                      |
+| 1        | Заказ с таким номером уже обработан.                                                        |
+| 3        | Неизвестная валюта.                                                                         |
+| 4        | Отсутствует сумма.                                                                          |
+| 4        | Номер заказа не может быть пуст.                                                            |
+| 4        | URL возврата не может быть пуст.                                                            |
+| 5        | Неверно указано значение одного из параметров.                                              |
+| 5        | Доступ запрещён.                                                                            |
+| 5        | Пользователь должен сменить свой пароль.                                                    |
+| 7        | Системная ошибка.                                                                           |
+| 8        | Отсутствует обязательный параметр Корзины с указанием наименования отсутствующего элемента. |
+| 8        | Валюта в Корзине не совпадает с валютой заказа.                                             |
+| 8        | Сумма товарных позиций в Корзине не совпадает с общей суммой заказа.                        |
+| 8        | Слишком большое или слишком маленькое значение параметра `quantity`.                        |
+
+**Пример запроса:**
+
+    <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:mer="http://engine.paymentgate.ru/webservices/merchant">
+      <soapenv:Header/>
+      <soapenv:Body>
+        <mer:registerOrder>
+          <order merchantOrderNumber="110a88qerf8kfqdarf" description="" amount="24000" currency="" pageView="" sessionTimeoutSecs="5400" binding="" expirationDate="">
+            <!--Optional:-->
+            <returnUrl>http://yoursite.com</returnUrl>
+            <!--Zero or more repetitions:-->
+            <params name="param1" value="valueParam1"/>
+            <params name="param2" value="valueParam2"/>
+            <!--Optional:-->
+            <clientId>666</clientId>
+            <!--Optional:-->
+            <merchantLogin></merchantLogin>
+            <!--Optional:-->
+            <orderBundle>
+              <!-- Optional: -->
+              <orderCreationDate>2013-07-12T13:51:00</orderCreationDate>
+              <!-- Optional: -->
+              <customerDetails>
+                <!-- Optional: -->
+                <email>johnsmith@mail.ru</email>
+                <!-- Optional: -->
+                <phone>+79851231234</phone>
+                <!-- Optional: -->
+                <contact>Mega Tester</contact>
+                <!-- Optional: -->
+                <deliveryInfo>
+                  <!-- Optional: -->
+                  <deliveryType>courier</deliveryType>
+                  <country>RU</country>
+                  <city>Moscow</city>
+                  <postAddress>  50 .2</postAddress>
+                </deliveryInfo>
+              </customerDetails>
+              <cartItems>
+                <!-- Zero or more repetitions: -->
+                <items positionId="1">
+                   <name>Metzeler Enduro 3 Sahara</name>
+                   <!-- Optional: -->
+                   <itemDetails>
+                     <!-- Zero or more repetitions: -->
+                     <itemDetailsParams name="brand">Metzeler</itemDetailsParams>
+                     <itemDetailsParams name="radius">17inch</itemDetailsParams>
+                   </itemDetails>
+                   <quantity measure="">1</quantity>
+                   <itemAmount>8000</itemAmount>
+                   <itemCurrency>643</itemCurrency>
+                   <itemCode>T-M-14</itemCode>
+                   <!-- Optional: -->
+                   <discount>
+                     <!-- Optional: -->
+                     <discountType>percent</discountType>
+                     <!-- Optional: -->
+                     <discountValue>5</discountValue>
+                   </discount>
+                   <!-- Optional: -->
+                   <agentInterest>
+                     <!-- Optional: -->
+                     <interestType>agentPercent</interestType>
+                     <!-- Optional: -->
+                     <interestValue>7</interestValue>
+                   </agentInterest>
+                 </items>
+                 <items positionId="2">
+                   <name>Universal Mirror Enduro</name>
+                   <!-- Optional: -->
+                   <itemDetails>
+                     <!-- Zero or more repetitions: -->
+                     <itemDetailsParams name="brand">Noname</itemDetailsParams>
+                     <itemDetailsParams name="diameter">12mm</itemDetailsParams>
+                   </itemDetails>
+                   <quantity measure="">1</quantity>
+                   <itemAmount>8000</itemAmount>
+                   <itemCurrency>643</itemCurrency>
+                   <itemCode>NM-15</itemCode>
+                   <!-- Optional: -->
+                   <discount>
+                     <!-- Optional: -->
+                     <discountType>percent</discountType>
+                     <!-- Optional: -->
+                     <discountValue>5</discountValue>
+                   </discount>
+                   <!-- Optional: -->
+                   <agentInterest>
+                     <!-- Optional: -->
+                     <interestType>agentPercent</interestType>
+                     <!-- Optional: -->
+                     <interestValue>7</interestValue>
+                   </agentInterest>
+                 </items>
+                 <items positionId="3">
+                   <name>Warm Grips</name>
+                   <!-- Optional: -->
+                   <itemDetails>
+                     <!-- Zero or more repetitions: -->
+                     <itemDetailsParams name="brand">Noname</itemDetailsParams>
+                   </itemDetails>
+                   <quantity measure="">1</quantity>
+                   <itemAmount>8000</itemAmount>
+                   <itemCurrency>643</itemCurrency>
+                   <itemCode>G-16</itemCode>
+                   <!-- Optional: -->
+                   <discount>
+                     <!-- Optional: -->
+                     <discountType>percent</discountType>
+                     <!-- Optional: -->
+                     <discountValue>5</discountValue>
+                   </discount>
+                   <!-- Optional: -->
+                   <agentInterest>
+                     <!-- Optional: -->
+                     <interestType>agentPercent</interestType>
+                     <!-- Optional: -->
+                     <interestValue>7</interestValue>
+                   </agentInterest>
+                 </items>
+               </cartItems>
+            </orderBundle>
+          </order>
+        </mer:registerOrder>
+      </soapenv:Body>
+    </soapenv:Envelope>
+
+**Пример ответа:**
+
+    <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+      <soap:Body>
+        <ns1:registerOrderResponse xmlns:ns1="http://engine.paymentgate.ru/webservices/merchant">
+          <return orderId="531eaa8d-b32d-46dd-8e48-64b873886e70" errorCode="0" errorMessage="Success">
+            <formUrl>https://server/application_context/payment_ru.html?mdOrder=531eaa8d-b32d-46dd-8e48-64b873886e70</formUrl>
+          </return>
+        </ns1:registerOrderResponse>
+      </soap:Body>
+    </soap:Envelope>
+
+#### <a name="8.1.3"></a> 8.1.3. Запрос регистрации заказа с предавторизацией
+
+Запрос предавторизации заказа называется `registerOrderPreAuth`. Он используется для регистрации заказа в случае двухстадийной схемы оплаты.
+
+> Возможность проводить двухстадийные платежи предоставляется по отдельному запросу.
+
+**Параметры запроса:**
+
+<table>
+  <thead>
+    <tr>
+      <th>Название</th>
+      <th>Тип</th>
+      <th>Обязательно</th>
+      <th>Описание</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>merchantOrderNumber</td>
+      <td>ANS..32</td>
+      <td>да</td>
+      <td>Номер (идентификатор) заказа в системе магазина, уникален для каждого магазина в пределах системы</td>
+    </tr>
+    <tr>
+      <td>description</td>
+      <td>ANS..598</td>
+      <td>нет</td>
+      <td>
+        <p>Описание заказа в свободной форме.</p>
+        <blockquote>Чтобы получить возможность отправлять это поле в процессинг, обратитесь в техническую поддержку.</blockquote>
+      </td>
+    </tr>
+    <tr>
+      <td>amount</td>
+      <td>N..12</td>
+      <td>да</td>
+      <td>Сумма платежа в копейках (или центах)</td>
+    </tr>
+    <tr>
+      <td>currency</td>
+      <td>N3</td>
+      <td>нет</td>
+      <td>Код валюты платежа ISO 4217. Если не указано, то используется значение по умолчанию.</td>
+    </tr>
+    <tr>
+      <td>language</td>
+      <td>A2</td>
+      <td>нет</td>
+      <td>Язык в кодировке ISO 639-1. Если не указан, будет использован язык, указанный в настройках магазина как язык по умолчанию (default language).</td>
+    </tr>
+    <tr>
+      <td>pageView</td>
+      <td>ANS..20</td>
+      <td>нет</td>
+      <td>
+        <p>По значению данного параметра определяется, какие страницы платёжного интерфейса должны загружаться для клиента. Возможные значения:
+          <ul>
+            <li><code>DESKTOP</code> – для загрузки страниц, верстка которых предназначена для отображения на экранах ПК (в архиве страниц платёжного интерфейса будет осуществляться поиск страниц с названиями <code>payment_<locale>.html</code> и <code>errors_<locale>.html</code>);</li>
+            <li><code>MOBILE</code> – для загрузки страниц, верстка которых предназначена для отображения на экранах мобильных устройств (в архиве страниц платёжного интерфейса будет осуществляться поиск страниц с названиями <code>mobile _payment_<locale>.html</code> и <code>mobile_errors_<locale>.html</code>);</li>
+            <li>Если магазин создал страницы платёжного интерфейса, добавив в название файлов страниц произвольные префиксы, передайте значение нужного префикса в параметре <code>pageView</code> для загрузки соответствующей страницы. Например, при передаче значения <code>iphone</code> в архиве страниц платёжного интерфейса будет осуществляться поиск страниц с названиями <code>iphone_payment_<locale>.html</code> и <code>iphone_error_<locale>.html</code>.</li>
+          </ul>
+        </p>
+        <p>Где:</p>
+        <p><code>locale</code> – язык страницы в кодировке ISO 639-1. Например, <code>ru</code> для русского или <code>en</code> для английского.</p>
+        <p>Если параметр отсутствует, либо не соответствует формату, то по умолчанию считается <code>pageView=DESKTOP</code>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>sessionTimeoutSecs</td>
+      <td>N...9</td>
+      <td>нет</td>
+      <td>
+        <p>Продолжительность жизни заказа в секундах.</p>
+        <p>В случае если параметр не задан, будет использовано значение, указанное в настройках мерчанта или время по умолчанию (1200 секунд = 20 минут).</p>
+        <p>Если в запросе присутствует параметр <code>expirationDate</code>, то значение параметра <code>sessionTimeoutSecs</code> не учитывается.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>bindingId</td>
+      <td>AN..255</td>
+      <td>нет</td>
+      <td>
+        <p>Идентификатор связки, созданной ранее. Может использоваться, только если у магазина есть разрешение на работу со связками. Если этот параметр передаётся в данном запросе, то это означает:
+          <ol>
+            <li>Данный заказ может быть оплачен только с помощью связки;</li>
+            <li>Плательщик будет перенаправлен на платёжную страницу, где требуется только ввод CVC.</li>
+          </ol>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td>expirationDate</td>
+      <td>ANS</td>
+      <td>нет</td>
+      <td>
+        <p>Дата и время окончания жизни заказа. Формат: <code>yyyy-MM-dd'T'HH:mm:ss</code>.</p>
+        <p>Если этот параметр не передаётся в запросе, то для определения времени окончания жизни заказа используется <code>sessionTimeoutSecs</code>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>returnUrl</td>
+      <td>ANS..512</td>
+      <td>да</td>
+      <td>Адрес, на который требуется перенаправить пользователя в случае успешной оплаты. Адрес должен быть указан полностью, включая используемый протокол (например, <b>https://test.ru</b> вместо <b>test.ru</b>).</td>
+    </tr>
+    <tr>
+      <td>failUrl</td>
+      <td>ANS..512</td>
+      <td>нет</td>
+      <td>
+        <p>Адрес, на который требуется перенаправить пользователя в случае неуспешной оплаты. Адрес должен быть указан полностью, включая используемый протокол (например, <b>https://test.ru</b> вместо <b>test.ru</b>). В противном случае пользователь будет перенаправлен по адресу следующего вида: <b>http://<адрес_платёжного_шлюза>/<адрес_продавца></b>.</p>
+        <blockquote>См. также блок 3DS-платёж - для <a href="#5.1">одностадийных</a> и <a href="#5.2">двухстадийных</a> платежей. <code>failUrl</code> используется таким же образом, как и на шаге 11 в указанных схемах.</blockquote>
+      </td>
+    </tr>
+    <tr>
+      <td>params</td>
+      <td>См. описание</td>
+      <td>нет</td>
+      <td>
+        <p>Тэг с атрибутами для передачи дополнительных параметров мерчанта.</p>
+        <p>Поля дополнительной информации для последующего хранения. Для передачи N параметров, в запросе должно находиться N тэгов <code>params</code>, где атрибут <code>name</code> содержит название, а атрибут <code>value</code> содержит значение.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Название</th>
+              <th>Тип</th>
+              <th>Обязательно</th>
+              <th>Описание</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>name</td>
+              <td>ANS..255 байт</td>
+              <td>да</td>
+              <td>Название дополнительного параметра</td>
+            </tr>
+            <tr>
+              <td>value</td>
+              <td>ANS..1024 байт</td>
+              <td>да</td>
+              <td>Значение дополнительного параметра</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Данные поля могут быть переданы в процессинг банка для последующего отображения в реестрах.*</p>
+        <p>Включение данного функционала возможно по согласованию с банком в период интеграции.</p>
+        <blockquote>
+          При оплате жилищно-коммунальных услуг необходимо передать следующие дополнительные параметры:
+          <ul>
+            <li><code>payment_doc_id</code> - идентификатор платёжного документа;</li>
+            <li><code>order_num</code> - номер распоряжения.</li>
+          </ul>
+        </blockquote>
+        <p>Если для продавца настроена отправка уведомлений покупателю, адрес электронной почты покупателя должен передаваться в этом тэге в параметре с именем <code>email</code>.</p>
+        <blockquote>Если передать параметры <code>email</code> и/или <code>phone</code> в теге <code>params</code>, то на странице оплаты они автматически заполняют и скрывают соответствующие поля.</blockquote>
+      </td>
+    </tr>
+    <tr>
+      <td>clientId</td>
+      <td>AN..255</td>
+      <td>нет</td>
+      <td>
+        <p>Номер (идентификатор) клиента в системе магазина. Используется для реализации функционала связок. Может присутствовать, если магазину разрешено создание связок.</p>
+        <blockquote>Указание этого параметра при платежах по связке необходимо - в противном случае платёж будет неуспешен.</blockquote>
+      </td>
+    </tr>
+    <tr>
+      <td>merchantLogin</td>
+      <td>AN..255</td>
+      <td>нет</td>
+      <td>Чтобы зарегистрировать заказ от имени дочернего мерчанта, укажите его логин в этом параметре.</td>
+    </tr>
+    <tr>
+      <td>features</td>
+      <td>ANS..255</td>
+      <td>нет</td>
+      <td>
+        <p>Контейнер для параметра <code>feature</code>, в котором можно указать следующие значения.</p>
+        <p><code>AUTO_PAYMENT</code> - Если запрос на регистрацию заказа инициирует проведение автоплатежей.</p>
+        <p><code>FORCE_TDS</code> - Принудительное проведение платежа с использованием 3-D Secure. Если карта не поддерживает 3-D Secure, транзакция не пройдёт.</p>
+        <p><code>FORCE_SSL</code> - Принудительное проведение платежа через SSL (без использования 3-D Secure).</p>
+        <p><code>FORCE_FULL_TDS</code> - После проведения аутентификации с помощью 3-D Secure статус PaRes должен быть только <code>Y</code>,
+что гарантирует успешную аутентификацию пользователя. В противном случае транзакция не пройдёт.</p>
+        <p>Ниже представлен пример использования.</p>
+        <pre>
+          <code>
+<features>
+  <feature>AUTO_PAYMENT</feature>
+</features>
+          </code>
+        </pre>
+      </td>
+    </tr>
+    <tr>
+      <td>autocompletionDate</td>
+      <td>ANS..19</td>
+      <td>нет</td>
+      <td>
+        <p>Дата и время автозавершения двухстадийного платежа в следующем формате.</p>
+        <code>2017-12-29T13:02:51</code>
+        <blockquote>Чтобы подключить эту функциональность, обратитесь в службу технической поддержки.</blockquote>
+      </td>
+    </tr>
+    <tr>
+      <td>email</td>
+      <td>ANS..40</td>
+      <td>нет</td>
+      <td>Электронная почта покупателя.</td>
+    </tr>
+    <tr>
+      <td>phone</td>
+      <td>ANS..13</td>
+      <td>нет</td>
+      <td>Номер телефона покупателя в следующем формате: <code>+375333333333</code>.</td>
+    </tr>
+  </tbody>
+</table>
+* По умолчанию в процессинг банка передаются поля:
++ `orderNumber` – номер заказа в системе магазина;
++ `description` – описание заказа (не более 99 символов, запрещены к использованию `%`, `+`, конец строки `\r` и перенос строки `\n`).
+
+**Параметры ответа:**
+| Название | Тип | Обязательно | Описание |
+|----------|-----|-------------|----------|
+| orderId | ANS36 | нет | Номер заказа в платежной системе. Уникален в пределах системы. Отсутствует, если регистрация заказа на удалась по причине ошибки, детализированной в `errorCode`. |
+| formUrl | AN..512 | нет | URL платежной формы, на который надо перенаправить браузер клиента. Не возвращается, если регистрация заказа не удалась по причине ошибки, детализированной в `errorCode`. |
+| errorCode | N3 | нет | Код ошибки. |
+| errorMessage | AN..512 | нет | Описание ошибки на языке, переданном в параметре `language` в запросе. 512 |
+
+**Коды ошибок (поле `errorCode`):**
+| Значение | Описание |
+|:--------:|----------|
+| 0 | Обработка запроса прошла без системных ошибок |
+| 1 | Неверный номер заказа                         |
+| 1 | Заказ с таким номером уже обработан           |
+| 3 | Неизвестная валюта                            |
+| 4 | Отсутствует сумма                             |
+| 4 | Номер заказа не может быть пуст               |
+| 4 | URL возврата не может быть пуст               |
+| 5 | Платежи с предавторизацией не разрешены       |
+| 5 | Неверно указано значение одного из параметров |
+| 5 | Доступ запрещён                               |
+| 5 | Пользователь должен сменить свой пароль       |
+| 7 | Системная ошибка                              |
+| 13 | Использование обоих значений Features FORCE_TDS/FORCE_SSL и AUTO_PAYMENT недопустимо 13 Мерчант не имеет привилегии выполнять AUTO платежи |
+| 13 | Мерчант не имеет привилегии выполнять проверочные платежи |
+| 14 | Features указаны некорректно                              |
+
+**Пример запроса:**
+
+    <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:mer="http://engine.paymentgate.ru/webservices/merchant">
+      <soapenv:Header/>
+      <soapenv:Body>
+        <mer:registerOrderPreAuth>
+          <order merchantOrderNumber="asuaakdfadsfasdfasdd5" description=" " amount="10000" currency="" language="ru" pageView="DESKTOP" bindingId="" sessionTimeoutSecs="">
+            <returnUrl>http://yoursite.com</returnUrl>
+            <params name="param1" value="paramValue1"/>
+            <params name="param2" value="paramValue2"/>
+            <clientId>7777</clientId>
+            <merchantLogin> </merchantLogin>
+            <features>
+              <feature>AUTO_PAYMENT</feature>
+            </features>
+          </order>
+        </mer:registerOrderPreAuth>
+      </soapenv:Body>
+    </soapenv:Envelope>
+
+**Пример ответа:**
+
+    <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+      <soap:Body>
+        <ns1:registerOrderPreAuthResponse xmlns:ns1="http://engine.paymentgate.ru/webservices/merchant">
+          <return orderId="5e5dc6bd-dee3-4c96-849a-09f3f575f4b6" errorCode="0" errorMessage="">
+             <formUrl> https://server/application_context/payment_ru.html?mdOrder=5e5dc6bd-dee3-4c96-849a-09f3f575f4b6 </formUrl>
+          </return>
+        </ns1:registerOrderPreAuthResponse>
+      </soap:Body>
+    </soap:Envelope>
+
+#### <a name="8.1.4"></a> 8.1.4. Запрос регистраици заказа с предавторизацией (передача товарной корзины)
+
+При регистрации заказа необходимо дополнительно передать состав товарной Корзины.
+
+> Возможность проводить двухстадийные платежи предоставляется по отдельному запросу.
+
+**Параметры запроса:**
+
